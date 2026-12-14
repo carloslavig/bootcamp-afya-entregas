@@ -1,0 +1,10 @@
+{
+  "capacidade": 13,
+  "itens": [
+    {"titulo": "Erro ao salvar pedido no checkout", "descricao": "crash ao clicar em finalizar", "valor": 5, "urgencia": 5, "esforco": 3},
+    {"titulo": "Token de acesso aparece no log", "descricao": "vazamento de token em producao", "valor": 5, "urgencia": 4, "esforco": 2},
+    {"titulo": "Nova tela de relatorio mensal", "descricao": "criar relatorio com filtros", "valor": 4, "urgencia": 2, "esforco": 8},
+    {"titulo": "Refatorar modulo de pagamento", "descricao": "codigo legado sem teste", "valor": 3, "urgencia": 2, "esforco": 5},
+    {"titulo": "Adicionar tema escuro", "descricao": "adicionar opcao nas configuracoes", "valor": 2, "urgencia": 1, "esforco": 3}
+  ]
+}

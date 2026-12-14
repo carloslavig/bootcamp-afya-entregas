@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minhas Finanças</title>
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--txt:#e2e8f0;--mut:#94a3b8;--ok:#22c55e;--bad:#ef4444;--acc:#38bdf8}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);padding:16px}
+  main{max-width:640px;margin:auto}h1{font-size:1.4rem}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .card{background:var(--card);border-radius:12px;padding:12px}.card small{color:var(--mut)}.card b{display:block;font-size:1.1rem;margin-top:4px}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);padding:12px;border-radius:12px}
+  form input,form select,form button{padding:10px;border-radius:8px;border:0;font-size:1rem}
+  form input[name=desc]{grid-column:1/-1}form button{grid-column:1/-1;background:var(--acc);font-weight:700;cursor:pointer}
+  ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;background:var(--card);margin:6px 0;padding:10px 12px;border-radius:10px}
+  .in{color:var(--ok)}.out{color:var(--bad)}li button{background:none;border:0;color:var(--mut);cursor:pointer;margin-left:8px}
+  .bar{height:8px;border-radius:4px;background:#334155;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:4px;background:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Minhas Finanças</h1>
+  <div class="cards">
+    <div class="card"><small>Entradas</small><b id="ent" class="in">R$ 0,00</b></div>
+    <div class="card"><small>Saídas</small><b id="sai" class="out">R$ 0,00</b></div>
+    <div class="card"><small>Saldo</small><b id="sal">R$ 0,00</b></div>
+  </div>
+  <form id="f">
+    <input name="desc" placeholder="Descrição (ex.: mercado)" required maxlength="60">
+    <input name="valor" type="number" step="0.01" min="0.01" placeholder="Valor" required>
+    <select name="tipo"><option value="out">Saída</option><option value="in">Entrada</option></select>
+    <select name="cat"><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Lazer</option><option>Saúde</option><option>Renda</option><option>Outros</option></select>
+    <button>Adicionar</button>
+  </form>
+  <h2 style="font-size:1.05rem">Gastos por categoria</h2>
+  <div id="cats"></div>
+  <h2 style="font-size:1.05rem">Lançamentos</h2>
+  <ul id="lista"></ul>
+  <p style="color:var(--mut);font-size:.8rem">Os dados ficam só neste navegador (localStorage). Nada é enviado para fora.</p>
+</main>
+<script>
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let itens=JSON.parse(localStorage.getItem('financas')||'[]');
+const salvar=()=>localStorage.setItem('financas',JSON.stringify(itens));
+function render(){
+  const ent=itens.filter(i=>i.tipo==='in').reduce((s,i)=>s+i.valor,0);
+  const sai=itens.filter(i=>i.tipo==='out').reduce((s,i)=>s+i.valor,0);
+  document.getElementById('ent').textContent=brl(ent);
+  document.getElementById('sai').textContent=brl(sai);
+  const sal=document.getElementById('sal');sal.textContent=brl(ent-sai);sal.className=ent-sai>=0?'in':'out';
+  const por={};itens.filter(i=>i.tipo==='out').forEach(i=>por[i.cat]=(por[i.cat]||0)+i.valor);
+  document.getElementById('cats').innerHTML=Object.entries(por).sort((a,b)=>b[1]-a[1]).map(([c,v])=>
+    `<div>${c} <small>${brl(v)}</small></div><div class="bar"><i style="width:${Math.round(v/sai*100)}%"></i></div>`).join('')||'<small>Sem gastos ainda.</small>';
+  const ul=document.getElementById('lista');ul.innerHTML='';
+  itens.slice().reverse().forEach(i=>{const li=document.createElement('li');
+    const s=document.createElement('span');s.textContent=`${i.desc} · ${i.cat}`;
+    const v=document.createElement('span');v.className=i.tipo;v.textContent=(i.tipo==='in'?'+ ':'- ')+brl(i.valor);
+    const b=document.createElement('button');b.textContent='✕';b.title='Remover';b.onclick=()=>{itens=itens.filter(x=>x.id!==i.id);salvar();render()};
+    v.append(b);li.append(s,v);ul.append(li)});
+}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);
+  itens.push({id:Date.now(),desc:d.get('desc').trim(),valor:Math.abs(parseFloat(d.get('valor'))),tipo:d.get('tipo'),cat:d.get('cat')});
+  salvar();e.target.reset();render()};
+render();
+</script>
+</body>
+</html>
